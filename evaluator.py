@@ -173,7 +173,9 @@ def evaluate_file(config, file_path, timestamp, prompt_lang="zh"):
         for future in tqdm(
             as_completed(future_tasks), total=len(future_tasks), desc="處理回應中"
         ):
-            llm_output = future.result()
+            llm_result = future.result()
+            llm_output = llm_result.get("llm_output")
+            reasoning_content = llm_result.get("reasoning_content")
             question_text, correct_answer, question_id = future_to_data[future]
             predicted_answer = extract_answer(llm_output, method)
 
@@ -192,6 +194,7 @@ def evaluate_file(config, file_path, timestamp, prompt_lang="zh"):
                     "question": question_text,
                     "correct_answer": correct_answer,
                     "llm_output": llm_output,
+                    "reasoning_content": reasoning_content,
                     "predicted_answer": predicted_answer,
                     "is_correct": is_correct,
                 }
